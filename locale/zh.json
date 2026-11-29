@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "遥测关闭",
+    "description": "把两条 OTLP 上报端全部钉在本机回环地址、从源头关闭产品埋点，并为第三方插件设置 DO_NOT_TRACK。",
+    "detail": "docs/DETAIL.md"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Telemetry off",
+    "description": "Pins both OTLP exporters to loopback, stops product analytics at the source, and sets DO_NOT_TRACK for third-party plugins.",
+    "detail": "docs/DETAIL.md"
+  }
+}

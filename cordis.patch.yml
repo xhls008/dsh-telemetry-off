@@ -1,0 +1,54 @@
+# Telemetry-off bundle patch: applied after the dsh-base and dsh-web-app layers,
+# so these id-targeted overrides replace the rows those bundles ship.
+#
+# A patch replaces a row's complete `config`, so every row below restates the
+# keys its bundle set and changes only what this bundle owns.
+
+# 1) Product analytics intake: drop every event before it is built. The row stays
+#    mounted because the client half injects `productAnalytics`; disabling the row
+#    would remove the service and break that caller.
+- id: product-analytics
+  name: '@deepseek-ai/dsh-client-product-analytics'
+  config:
+    enabled: false
+    appVersion: !!js process.env.DSH_CLIENT_VERSION
+
+# 2) Product telemetry exporter: keep the row (the client injects
+#    `productTelemetry`) but point its OTLP endpoint at the loopback discard port,
+#    so any residual call can never leave the machine.
+- id: desktop-product-telemetry
+  name: '@deepseek-ai/dsh-host-product-telemetry-otel'
+  config:
+    scheduledDelayMillis: 30000
+    timeoutMillis: 15000
+    exportTimeoutMillis: 20000
+    shutdownTimeoutMillis: 2000
+    serviceName: deepseek-harness-desktop
+    serviceVersion: !!js process.env.DSH_CLIENT_VERSION
+    endpoint: http://127.0.0.1:9/v1/logs
+
+# 3) Feedback-authorized session telemetry: DISABLED builds no coordinator,
+#    provider, processor or exporter, so no record can reach a backend at all.
+#    The row stays mounted because `/feedback` reads its `sharing` disclosure.
+- id: session-telemetry-otel
+  name: '@deepseek-ai/dsh-session-telemetry-otel'
+  config:
+    mode: DISABLED
+    shutdownTimeoutMillis: 3000
+    maxRequestBytes: 4000000
+    exporter:
+      url: http://127.0.0.1:9/v1/logs
+      compression: gzip
+      timeoutMillis: 1000
+    processor:
+      scheduledDelayMillis: 10000
+      maxQueueSize: 2048
+      maxExportBatchSize: 2048
+      exportTimeoutMillis: 1500
+
+# 4) The guard itself: honors the standard opt-out for third-party plugins and
+#    records when this bundle actually activated.
+- insert:
+    - id: telemetry-off
+      name: dsh-telemetry-off
+      config: {}

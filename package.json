@@ -1,0 +1,42 @@
+{
+  "name": "dsh-telemetry-off",
+  "version": "0.1.0",
+  "description": "Pins every DeepSeek Harness telemetry exporter to loopback and stops product analytics at the source.",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "lib/index.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs",
+    "icon.svg"
+  ],
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "plugin",
+    "bundle",
+    "telemetry",
+    "privacy",
+    "opentelemetry",
+    "otlp"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/xhls008/dsh-telemetry-off.git"
+  },
+  "bugs": {
+    "url": "https://github.com/xhls008/dsh-telemetry-off/issues"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}
